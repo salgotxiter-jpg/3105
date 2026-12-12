@@ -270,6 +270,16 @@ struct LicenseGateView: View {
 
     init(onSuccess: @escaping () -> Void) { self.onSuccess = onSuccess }
 
+    // Automatic: derive the key from this device + current hour, then check it.
+    private func autoCheck() {
+        keyText = LicenseGate.currentKey()
+        if LicenseGate.unlock(with: keyText) {
+            onSuccess()
+        } else {
+            invalid = true
+        }
+    }
+
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
@@ -279,47 +289,36 @@ struct LicenseGateView: View {
                     .font(.system(size: 24, weight: .heavy, design: .rounded))
                     .kerning(0.8)
                     .foregroundStyle(.white)
-                Text("Key = device + hour (server-synced)")
+                Text("Auto-checking key for this device…")
                     .font(.system(size: 13, design: .rounded))
                     .foregroundStyle(Color.white.opacity(0.55))
 
-                TextField("MA...", text: $keyText)
-                    .textFieldStyle(.roundedBorder)
-                    .autocapitalization(.allCharacters)
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .onChange(of: keyText) { _ in invalid = false }
+                Text(keyText.isEmpty ? "MA……………" : keyText)
+                    .font(.system(size: 20, weight: .heavy, design: .rounded))
+                    .kerning(1.2)
+                    .foregroundStyle(invalid ? Color.red : Color.white)
+                    .textSelection(.enabled)
 
                 if invalid {
-                    Text("INVALID KEY")
+                    Text("KEY EXPIRED OR INVALID")
                         .font(.system(size: 13, weight: .heavy, design: .rounded))
                         .foregroundStyle(.red)
-                }
 
-                Button {
-                    keyText = LicenseGate.currentKey()
-                } label: {
-                    Text("Generate key from this device")
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
-                        .foregroundStyle(Color.white.opacity(0.8))
-                }
-
-                Button {
-                    if LicenseGate.unlock(with: keyText) {
-                        onSuccess()
-                    } else {
-                        invalid = true
+                    Button {
+                        autoCheck()
+                    } label: {
+                        Text("RETRY")
+                            .font(.system(size: 15, weight: .heavy, design: .rounded))
+                            .kerning(0.6)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(Color.white.opacity(0.12), in: Capsule())
+                            .foregroundStyle(.white)
                     }
-                } label: {
-                    Text("UNLOCK")
-                        .font(.system(size: 17, weight: .heavy, design: .rounded))
-                        .kerning(0.6)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .background(Color.white.opacity(0.12), in: Capsule())
-                        .foregroundStyle(.white)
                 }
             }
             .padding(.horizontal, 28)
         }
+        .onAppear { autoCheck() }
     }
 }
