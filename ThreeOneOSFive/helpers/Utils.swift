@@ -296,6 +296,8 @@ struct LicenseGateView: View {
 
     // Fill the field with the current key from the license server (site).
     private func loadKeyFromSite() {
+        // Offline fallback: the iPhone may be on 4G and cannot reach the local site.
+        keyText = LicenseGate.currentKey()
         LicenseGate.fetchFromServer { serverKey in
             DispatchQueue.main.async {
                 if let serverKey { keyText = serverKey }
