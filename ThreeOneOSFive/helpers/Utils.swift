@@ -256,9 +256,24 @@ enum LicenseGate {
         return hours.contains { clean == key(for: AppInfo.displayMachineName, hour: hourFormatter.string(from: $0)) }
     }
 
+    static func nextHourEnd(from date: Date = Date()) -> Date {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
+        return cal.nextDate(
+            after: date,
+            matching: DateComponents(minute: 0, second: 0),
+            matchingPolicy: .nextTime
+        ) ?? date.addingTimeInterval(3600)
+    }
+
     static var expiryDate: Date? {
         let t = UserDefaults.standard.double(forKey: expiryKey)
-        return t > 0 ? Date(timeIntervalSince1970: t) : nil
+        if t > 0 { return Date(timeIntervalSince1970: t) }
+        // Old installs saved only the key: derive expiry from the current hour.
+        guard isUnlocked else { return nil }
+        let end = nextHourEnd()
+        UserDefaults.standard.set(end.timeIntervalSince1970, forKey: expiryKey)
+        return end
     }
 
     @discardableResult
@@ -266,14 +281,7 @@ enum LicenseGate {
         let clean = candidate.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         guard isValid(clean) else { return false }
         UserDefaults.standard.set("\(AppInfo.displayMachineName)|\(clean)", forKey: storageKey)
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = TimeZone(secondsFromGMT: 0)!
-        let end = cal.nextDate(
-            after: Date(),
-            matching: DateComponents(minute: 0, second: 0),
-            matchingPolicy: .nextTime
-        ) ?? Date().addingTimeInterval(3600)
-        UserDefaults.standard.set(end.timeIntervalSince1970, forKey: expiryKey)
+        UserDefaults.standard.set(nextHourEnd().timeIntervalSince1970, forKey: expiryKey)
         return true
     }
 
