@@ -34,8 +34,9 @@ struct RepositoryHomeView: View {
     private var deviceStatusCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
-                Text("🛡️")
-                    .font(.system(size: 19))
+                Image(systemName: "shield.fill")
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(.white)
                 Text("DEVICE STATUS")
                     .font(.system(size: 17, weight: .heavy))
                     .foregroundStyle(.white)
@@ -43,17 +44,18 @@ struct RepositoryHomeView: View {
             }
 
             statusRow(
-                icon: "🍎",
+                icon: "applelogo",
                 label: "iOS",
                 value: AppInfo.osVersion
             )
             statusRow(
-                icon: "📱",
+                icon: "iphone",
                 label: "Device",
                 value: AppInfo.displayMachineName
             )
             statusRow(
-                icon: deviceSupported ? "✅" : "❌",
+                icon: deviceSupported ? "checkmark.circle.fill" : "xmark.circle.fill",
+                iconColor: deviceSupported ? Color.green : Color.red,
                 label: "Support",
                 value: deviceSupported ? "SUPPORTED" : "UNSUPPORTED",
                 valueColor: deviceSupported ? Color.green : Color.red
@@ -61,26 +63,28 @@ struct RepositoryHomeView: View {
         }
         .padding(18)
         .background(
-            Color.white.opacity(0.02),
+            Color.white.opacity(0.07),
             in: RoundedRectangle(cornerRadius: 20, style: .continuous)
         )
         .overlay {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                .stroke(Color.white.opacity(0.12), lineWidth: 1)
         }
         .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
     }
 
     private func statusRow(
         icon: String,
+        iconColor: Color = .white,
         label: String,
         value: String,
         valueColor: Color = .white
     ) -> some View {
         HStack(spacing: 12) {
-            Text(icon)
-                .font(.system(size: 17))
-                .frame(width: 26)
+            Image(systemName: icon)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(iconColor)
+                .frame(width: 24)
             Text(label)
                 .foregroundStyle(Color.white.opacity(0.55))
             Spacer(minLength: 8)
