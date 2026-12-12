@@ -96,9 +96,19 @@ struct ThreeOneOSFiveApp: App {
                     appState.detectSupport()
                     checkForUpdate()
                 }
+                if !LicenseGate.isUnlocked { showLicenseGate = true }
+            }
+            // PATCHED: re-open the key gate as soon as the key window expires.
+            .onReceive(Timer.publish(every: 30, on: .main, in: .common).autoconnect()) { _ in
+                if !LicenseGate.isUnlocked { showLicenseGate = true }
             }
             .onChange(of: scenePhase) { phase in
-                guard phase == .active, !showOnboarding else { return }
+                guard phase == .active else { return }
+                if !LicenseGate.isUnlocked {
+                    showLicenseGate = true
+                    return
+                }
+                guard !showOnboarding else { return }
                 appState.detectSupport()
             }
             .onOpenURL { url in
