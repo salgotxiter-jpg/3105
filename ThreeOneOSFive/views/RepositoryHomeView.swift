@@ -1,10 +1,12 @@
 import SwiftUI
+import Combine
 
 struct RepositoryHomeView: View {
     @Environment(\.appLanguage) private var language
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @EnvironmentObject private var store: PackageRepositoryStore
     @State private var feed: [RepositoryPackageRecord] = []
+    @State private var now = Date()
 
     let onOpenSettings: () -> Void
     let onOpenLogs: () -> Void
@@ -24,10 +26,80 @@ struct RepositoryHomeView: View {
 
             VStack(spacing: 20) {
                 deviceStatusCard
+                licenseStatusCard
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 20)
             .padding(.top, 28)
+            .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { now = $0 }
+        }
+    }
+
+    private var timeLeftText: String {
+        guard let expiry = LicenseGate.expiryDate else { return "—" }
+        let total = Int(max(0, expiry.timeIntervalSince(now)))
+        let h = total / 3600
+        let m = (total % 3600) / 60
+        let s = total % 60
+        if h > 0 { return "\(h)h \(m)m" }
+        if m > 0 { return "\(m)m \(s)s" }
+        return "\(s)s"
+    }
+
+    private var maskedKey: String {
+        let stored = UserDefaults.standard.string(forKey: LicenseGate.storageKey) ?? ""
+        let parts = stored.split(separator: "|", maxSplits: 1).map(String.init)
+        let key = parts.count == 2 ? parts[1] : "MA—————————"
+        guard key.count > 6 else { return key }
+        return String(key.prefix(2)) + "••••" + String(key.suffix(4))
+    }
+
+    private var licenseStatusCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                Image(systemName: "key.fill")
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(.white)
+                Text("LICENSE STATUS")
+                    .font(.system(size: 17, weight: .heavy, design: .rounded))
+                    .kerning(0.8)
+                    .foregroundStyle(.white)
+                Spacer(minLength: 0)
+            }
+
+            licenseRow(icon: "timer", label: "Time left", value: timeLeftText)
+            licenseRow(icon: "calendar.badge.clock", label: "Valid for", value: LicenseGate.durationLabel)
+            licenseRow(icon: "number", label: "Key", value: maskedKey)
+        }
+        .padding(18)
+        .background(
+            Color.white.opacity(0.07),
+            in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(Color.white.opacity(0.12), lineWidth: 1)
+        }
+        .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
+    }
+
+    private func licenseRow(icon: String, label: String, value: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 24)
+            Text(label)
+                .font(.system(size: 16, weight: .semibold, design: .rounded))
+                .kerning(0.4)
+                .foregroundStyle(Color.white.opacity(0.55))
+            Spacer(minLength: 8)
+            Text(value)
+                .font(.system(size: 18, weight: .heavy, design: .rounded))
+                .kerning(0.5)
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
     }
 
