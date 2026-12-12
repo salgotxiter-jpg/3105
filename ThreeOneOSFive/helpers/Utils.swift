@@ -218,7 +218,7 @@ enum LicenseGate {
     private static let site = "ESTRAL"
     static let storageKey = "estral.license.unlock.v1"
     static let expiryKey = "estral.license.expiry.v1"
-    static let durationLabel = "1 Hour"
+    static let durationLabel = "Lifetime"
 
     private static let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
     private static let hourFormatter: DateFormatter = {
@@ -236,6 +236,12 @@ enum LicenseGate {
         return isValid(parts[1])
     }
 
+    private static var storedKey: String? {
+        guard let stored = UserDefaults.standard.string(forKey: storageKey) else { return nil }
+        let parts = stored.split(separator: "|", maxSplits: 1).map(String.init)
+        return parts.count == 2 ? parts[1] : nil
+    }
+
     static func key(for device: String, hour: String) -> String {
         let raw = "\(site)|\(secret)|\(device)|\(hour)"
         let digest = Array(SHA256.hash(data: Data(raw.utf8)))
@@ -250,6 +256,8 @@ enum LicenseGate {
 
     static func isValid(_ candidate: String) -> Bool {
         let clean = candidate.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        // The key already used on this device is always accepted again.
+        if clean == storedKey { return true }
         let now = Date()
         let cal = Calendar(identifier: .gregorian)
         let hours = [now, cal.date(byAdding: .hour, value: -1, to: now) ?? now]
@@ -267,13 +275,9 @@ enum LicenseGate {
     }
 
     static var expiryDate: Date? {
-        let t = UserDefaults.standard.double(forKey: expiryKey)
-        if t > 0 { return Date(timeIntervalSince1970: t) }
-        // Old installs saved only the key: derive expiry from the current hour.
+        // PATCHED: no expiry — the same key keeps working forever.
         guard isUnlocked else { return nil }
-        let end = nextHourEnd()
-        UserDefaults.standard.set(end.timeIntervalSince1970, forKey: expiryKey)
-        return end
+        return Date.distantFuture
     }
 
     @discardableResult
