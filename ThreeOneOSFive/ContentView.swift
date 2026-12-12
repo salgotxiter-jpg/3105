@@ -93,15 +93,7 @@ struct ContentView: View {
                             tabNavigation.select(section.rawValue)
                         }
                     } label: {
-                        Label {
-                            Text(language.text(section.titleKey))
-                        } icon: {
-                            if section.systemImage == "🎯" {
-                                Text(section.systemImage)
-                            } else {
-                                Image(systemName: section.systemImage)
-                            }
-                        }
+                        Label(language.text(section.titleKey), systemImage: section.systemImage)
                             .fontWeight(section.rawValue == tabNavigation.selectedTab ? .semibold : .regular)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
@@ -213,10 +205,7 @@ private struct CompactTabLabel: View {
 
     @ViewBuilder
     var body: some View {
-        if systemImage == "🎯" {
-            Text(systemImage)
-                .font(.system(size: 15))
-        } else if let image = UIImage(
+        if let image = UIImage(
             systemName: systemImage,
             withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .medium)
         )?.withRenderingMode(.alwaysTemplate) {
@@ -246,7 +235,7 @@ private extension AppSection {
         case .home: return "house.fill"
         case .new: return "clock.fill"
         case .sources: return "shippingbox.fill"
-        case .installed: return "🎯" // PATCHED: scope emoji
+        case .installed: return "scope" // PATCHED: SF Symbol scope
         case .files: return "folder.fill"
         case .search: return "magnifyingglass"
         }
