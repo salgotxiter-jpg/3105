@@ -218,7 +218,7 @@ enum LicenseGate {
     private static let site = "ESTRAL"
     static let storageKey = "estral.license.unlock.v1"
     static let expiryKey = "estral.license.expiry.v1"
-    static let durationLabel = "Lifetime"
+    static let durationLabel = "1 Hour"
 
     private static let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
     private static let hourFormatter: DateFormatter = {
@@ -256,8 +256,6 @@ enum LicenseGate {
 
     static func isValid(_ candidate: String) -> Bool {
         let clean = candidate.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        // The key already used on this device is always accepted again.
-        if clean == storedKey { return true }
         let now = Date()
         let cal = Calendar(identifier: .gregorian)
         let hours = [now, cal.date(byAdding: .hour, value: -1, to: now) ?? now]
@@ -275,9 +273,12 @@ enum LicenseGate {
     }
 
     static var expiryDate: Date? {
-        // PATCHED: no expiry — the same key keeps working forever.
+        let t = UserDefaults.standard.double(forKey: expiryKey)
+        if t > 0 { return Date(timeIntervalSince1970: t) }
         guard isUnlocked else { return nil }
-        return Date.distantFuture
+        let end = nextHourEnd()
+        UserDefaults.standard.set(end.timeIntervalSince1970, forKey: expiryKey)
+        return end
     }
 
     @discardableResult
