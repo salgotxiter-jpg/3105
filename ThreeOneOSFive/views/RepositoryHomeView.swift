@@ -62,12 +62,12 @@ struct RepositoryHomeView: View {
         }
         .padding(18)
         .background(
-            Color.white.opacity(0.06),
+            Color.white.opacity(0.02),
             in: RoundedRectangle(cornerRadius: 20, style: .continuous)
         )
         .overlay {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                .stroke(Color.white.opacity(0.08), lineWidth: 1)
         }
         .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
     }
