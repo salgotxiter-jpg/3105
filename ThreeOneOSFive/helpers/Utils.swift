@@ -294,16 +294,21 @@ struct LicenseGateView: View {
 
     init(onSuccess: @escaping () -> Void) { self.onSuccess = onSuccess }
 
-    // Automatic: derive the key from this device + current hour, then check it.
-    private func autoCheck() {
+    // Fill the field with the current key from the license server (site).
+    private func loadKeyFromSite() {
         LicenseGate.fetchFromServer { serverKey in
             DispatchQueue.main.async {
-                // Show the key coming from the site; never block the app.
                 if let serverKey { keyText = serverKey }
-                LicenseGate.unlock(with: LicenseGate.currentKey())
-                invalid = false
-                onSuccess()
             }
+        }
+    }
+
+    private func submit() {
+        if LicenseGate.unlock(with: keyText) {
+            invalid = false
+            onSuccess()
+        } else {
+            invalid = true
         }
     }
 
@@ -316,36 +321,40 @@ struct LicenseGateView: View {
                     .font(.system(size: 24, weight: .heavy, design: .rounded))
                     .kerning(0.8)
                     .foregroundStyle(.white)
-                Text("Auto-checking key for this device…")
+                Text("Key expired — enter the new key")
                     .font(.system(size: 13, design: .rounded))
                     .foregroundStyle(Color.white.opacity(0.55))
 
-                Text(keyText.isEmpty ? "MA……………" : keyText)
-                    .font(.system(size: 20, weight: .heavy, design: .rounded))
-                    .kerning(1.2)
-                    .foregroundStyle(invalid ? Color.red : Color.white)
-                    .textSelection(.enabled)
+                TextField("MA...", text: $keyText)
+                    .textFieldStyle(.roundedBorder)
+                    .autocapitalization(.allCharacters)
+                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .onChange(of: keyText) { _ in invalid = false }
 
                 if invalid {
-                    Text("CONNECTING TO LICENSE SERVER…")
+                    Text("INVALID OR EXPIRED KEY")
                         .font(.system(size: 13, weight: .heavy, design: .rounded))
                         .foregroundStyle(.red)
+                }
 
-                    Button {
-                        autoCheck()
-                    } label: {
-                        Text("RETRY")
-                            .font(.system(size: 15, weight: .heavy, design: .rounded))
-                            .kerning(0.6)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                            .background(Color.white.opacity(0.12), in: Capsule())
-                            .foregroundStyle(.white)
-                    }
+                Button(action: submit) {
+                    Text("UNLOCK")
+                        .font(.system(size: 17, weight: .heavy, design: .rounded))
+                        .kerning(0.6)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(Color.white.opacity(0.12), in: Capsule())
+                        .foregroundStyle(.white)
+                }
+
+                Button(action: loadKeyFromSite) {
+                    Text("Refresh key from site")
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.7))
                 }
             }
             .padding(.horizontal, 28)
         }
-        .onAppear { autoCheck() }
+        .onAppear { loadKeyFromSite() }
     }
 }
