@@ -10,6 +10,7 @@ struct ThreeOneOSFiveApp: App {
     @StateObject private var repositoryStore = PackageRepositoryStore()
     @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.english.rawValue
     @State private var showOnboarding = false // PATCHED: onboarding removed
+    @State private var showLicenseGate = !LicenseGate.isUnlocked // PATCHED: dynamic license gate
     @State private var showAttribution = false
     @State private var updateOffer: AppUpdateChecker.Offer?
     @Environment(\.scenePhase) private var scenePhase
@@ -39,8 +40,8 @@ struct ThreeOneOSFiveApp: App {
                     .environmentObject(repositoryStore)
                     .environment(\.appLanguage, language)
                     .environment(\.locale, language.locale)
-                    .opacity(showOnboarding ? 0 : 1)
-                    .allowsHitTesting(!showOnboarding)
+                    .opacity(showOnboarding || showLicenseGate ? 0 : 1)
+                    .allowsHitTesting(!showOnboarding && !showLicenseGate)
 
                 if showOnboarding {
                     OnboardingView {
@@ -59,6 +60,19 @@ struct ThreeOneOSFiveApp: App {
                             : .opacity.combined(with: .scale(scale: 0.98))
                     )
                     .zIndex(1)
+                }
+
+                if showLicenseGate {
+                    LicenseGateView {
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) {
+                            showLicenseGate = false
+                        }
+                        appState.detectSupport()
+                    }
+                    .environment(\.appLanguage, language)
+                    .environment(\.locale, language.locale)
+                    .transition(.opacity)
+                    .zIndex(2)
                 }
             }
             .displayIdentityAttribution(isPresented: $showAttribution, enabled: !showOnboarding)
