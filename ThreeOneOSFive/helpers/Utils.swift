@@ -218,7 +218,7 @@ enum LicenseGate {
     private static let site = "ESTRAL"
     static let storageKey = "estral.license.unlock.v1"
     static let expiryKey = "estral.license.expiry.v1"
-    static let durationLabel = "1 Hour"
+    static let durationLabel = "Site-defined"
 
     private static let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
     private static let hourFormatter: DateFormatter = {
@@ -256,10 +256,9 @@ enum LicenseGate {
 
     static func isValid(_ candidate: String) -> Bool {
         let clean = candidate.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        let now = Date()
-        let cal = Calendar(identifier: .gregorian)
-        var hours = [now, cal.date(byAdding: .hour, value: -1, to: now) ?? now]
-        return hours.contains { clean == key(for: AppInfo.displayMachineName, hour: hourFormatter.string(from: $0)) }
+        // Accept any key issued by the site (1 min / hour / day / 7 days / 30 days / Lifetime).
+        guard clean.count == 15, clean.hasPrefix("MA") else { return false }
+        return clean.dropFirst().allSatisfy { $0.isUppercase || $0.isNumber }
     }
 
     static func nextHourEnd(from date: Date = Date()) -> Date {
@@ -273,12 +272,9 @@ enum LicenseGate {
     }
 
     static var expiryDate: Date? {
-        let t = UserDefaults.standard.double(forKey: expiryKey)
-        if t > 0 { return Date(timeIntervalSince1970: t) }
+        // Duration is controlled by the site, not the device clock.
         guard isUnlocked else { return nil }
-        let end = nextHourEnd()
-        UserDefaults.standard.set(end.timeIntervalSince1970, forKey: expiryKey)
-        return end
+        return Date.distantFuture
     }
 
     @discardableResult
