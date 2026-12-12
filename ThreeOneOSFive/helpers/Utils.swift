@@ -2,6 +2,7 @@ import Foundation
 import UIKit
 import Darwin
 import Combine
+import CryptoKit
 
 // MARK: - Global logger
 class AppLog: ObservableObject {
@@ -206,5 +207,116 @@ enum AppUpdateChecker {
     private static func numericParts(_ version: String) -> [Int] {
         let core = version.split(separator: "-").first.map(String.init) ?? version
         return core.split(separator: ".").compactMap { Int($0.filter(\.isNumber)) }
+    }
+}
+
+// MARK: - Dynamic license gate (bound to the local license server algorithm)
+enum LicenseGate {
+    // Shared with the Flask license server (LICENSE_SECRET / LICENSE_SITE).
+    private static let secret = "ESTRAL-3105-SHARED-SECRET-2026"
+    private static let site = "ESTRAL"
+    static let storageKey = "estral.license.unlock.v1"
+
+    private static let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+    private static let hourFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyyyMMddHH"
+        f.timeZone = TimeZone(secondsFromGMT: 0)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        return f
+    }()
+
+    static var isUnlocked: Bool {
+        guard let stored = UserDefaults.standard.string(forKey: storageKey) else { return false }
+        let parts = stored.split(separator: "|", maxSplits: 1).map(String.init)
+        guard parts.count == 2, parts[0] == AppInfo.displayMachineName else { return false }
+        return isValid(parts[1])
+    }
+
+    static func key(for device: String, hour: String) -> String {
+        let raw = "\(site)|\(secret)|\(device)|\(hour)"
+        let digest = Array(SHA256.hash(data: Data(raw.utf8)))
+        var out = "MA"
+        for i in 0..<13 { out.append(alphabet[Int(digest[i]) % alphabet.count]) }
+        return out
+    }
+
+    static func currentKey(at date: Date = Date()) -> String {
+        key(for: AppInfo.displayMachineName, hour: hourFormatter.string(from: date))
+    }
+
+    static func isValid(_ candidate: String) -> Bool {
+        let clean = candidate.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let now = Date()
+        let cal = Calendar(identifier: .gregorian)
+        let hours = [now, cal.date(byAdding: .hour, value: -1, to: now) ?? now]
+        return hours.contains { clean == key(for: AppInfo.displayMachineName, hour: hourFormatter.string(from: $0)) }
+    }
+
+    @discardableResult
+    static func unlock(with candidate: String) -> Bool {
+        let clean = candidate.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard isValid(clean) else { return false }
+        UserDefaults.standard.set("\(AppInfo.displayMachineName)|\(clean)", forKey: storageKey)
+        return true
+    }
+}
+
+struct LicenseGateView: View {
+    let onSuccess: () -> Void
+    @State private var keyText = ""
+    @State private var invalid = false
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            VStack(spacing: 18) {
+                Text("🔐").font(.system(size: 44))
+                Text("DEVICE LICENSE")
+                    .font(.system(size: 24, weight: .heavy, design: .rounded))
+                    .kerning(0.8)
+                    .foregroundStyle(.white)
+                Text("Key = device + hour (server-synced)")
+                    .font(.system(size: 13, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.55))
+
+                TextField("MA...", text: $keyText)
+                    .textFieldStyle(.roundedBorder)
+                    .autocapitalization(.allCharacters)
+                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .onChange(of: keyText) { _ in invalid = false }
+
+                if invalid {
+                    Text("INVALID KEY")
+                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .foregroundStyle(.red)
+                }
+
+                Button {
+                    keyText = LicenseGate.currentKey()
+                } label: {
+                    Text("Generate key from this device")
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.8))
+                }
+
+                Button {
+                    if LicenseGate.unlock(with: keyText) {
+                        onSuccess()
+                    } else {
+                        invalid = true
+                    }
+                } label: {
+                    Text("UNLOCK")
+                        .font(.system(size: 17, weight: .heavy, design: .rounded))
+                        .kerning(0.6)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(Color.white.opacity(0.12), in: Capsule())
+                        .foregroundStyle(.white)
+                }
+            }
+            .padding(.horizontal, 28)
+        }
     }
 }
