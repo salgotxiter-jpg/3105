@@ -93,7 +93,8 @@ struct ContentView: View {
                             tabNavigation.select(section.rawValue)
                         }
                     } label: {
-                        Label(language.text(section.titleKey), systemImage: section.systemImage)
+                        Image(systemName: section.systemImage)
+                            .accessibilityLabel(language.text(section.titleKey))
                             .fontWeight(section.rawValue == tabNavigation.selectedTab ? .semibold : .regular)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
@@ -214,7 +215,7 @@ private struct CompactTabLabel: View {
             Image(systemName: systemImage)
                 .font(.system(size: 17, weight: .medium))
         }
-        Text(title)
+        // PATCHED: icon only — no Home / AIM text
     }
 }
 
