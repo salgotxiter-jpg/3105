@@ -10,50 +10,9 @@ struct RepositoryHomeView: View {
     let onOpenLogs: () -> Void
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 28) {
-                    if feed.isEmpty {
-                        emptyContent
-                    } else {
-                        featuredFeed
-                        recentPackages
-                    }
-
-                }
-                .frame(maxWidth: 720)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, AppTheme.contentCardInset)
-                .padding(.top, 16)
-                .padding(.bottom, 32)
-            }
-            .background(Color(uiColor: .systemGroupedBackground))
-            .refreshable {
-                await store.refreshAllAndWait()
-                rebuildFeed()
-            }
-            .navigationTitle("3105")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                AppUtilityToolbar(
-                    language: language,
-                    onOpenSettings: onOpenSettings,
-                    onOpenLogs: onOpenLogs
-                )
-            }
-            .navigationDestination(for: RepositoryPackageRecord.self) { record in
-                RepositoryPackageDetailView(record: record)
-            }
-            .onAppear {
-                store.refreshAllIfNeeded()
-                if feed.isEmpty {
-                    rebuildFeed()
-                }
-            }
-            .onChange(of: store.packages) { _ in
-                rebuildFeed()
-            }
-        }
+        // PATCHED: Home is a blank white page
+        Color(uiColor: .systemBackground)
+            .ignoresSafeArea()
     }
 
     private var emptyContent: some View {
