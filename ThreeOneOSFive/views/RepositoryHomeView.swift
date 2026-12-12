@@ -37,6 +37,7 @@ struct RepositoryHomeView: View {
 
     private var timeLeftText: String {
         guard let expiry = LicenseGate.expiryDate else { return "—" }
+        if expiry.timeIntervalSince(now) > 31_536_000_000 { return "UNLIMITED" }
         let total = Int(max(0, expiry.timeIntervalSince(now)))
         let h = total / 3600
         let m = (total % 3600) / 60
