@@ -65,7 +65,7 @@ struct AppTabNavigationState: Equatable {
     private(set) var filesTabs: FilesTabSession
 
     init(
-        selectedTab: Int = AppSection.installed.rawValue, // PATCHED: default tab
+        selectedTab: Int = AppSection.home.rawValue, // PATCHED: open Home first
         filesNavigationPath: [FileBrowserDestination] = []
     ) {
         self.selectedTab = selectedTab
@@ -93,7 +93,7 @@ struct AppTabNavigationState: Equatable {
     mutating func reconcileSelection(with visibility: FeatureVisibility) {
         guard let selectedSection = AppSection(rawValue: selectedTab),
               visibility.isVisible(selectedSection) else {
-            selectedTab = AppSection.installed.rawValue // PATCHED: fallback when hidden tab selected
+            selectedTab = AppSection.home.rawValue // PATCHED: fallback -> Home
             return
         }
     }
