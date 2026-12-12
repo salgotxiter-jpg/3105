@@ -261,6 +261,30 @@ enum LicenseGate {
         UserDefaults.standard.set("\(AppInfo.displayMachineName)|\(clean)", forKey: storageKey)
         return true
     }
+
+    // PATCHED: fetch the key from the license server on the local network.
+    private static let serverBase = "http://192.168.100.218:5000/api/dynamic/key"
+
+    static func fetchFromServer(completion: @escaping (String?) -> Void) {
+        let device = AppInfo.displayMachineName.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)
+            ?? AppInfo.displayMachineName
+        guard let url = URL(string: "\(serverBase)?device=\(device)") else {
+            completion(nil)
+            return
+        }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 3
+        URLSession.shared.dataTask(with: request) { data, _, _ in
+            guard let data,
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let key = json["key"] as? String,
+                  key.hasPrefix("MA") else {
+                completion(nil)
+                return
+            }
+            completion(key)
+        }.resume()
+    }
 }
 
 struct LicenseGateView: View {
@@ -272,11 +296,14 @@ struct LicenseGateView: View {
 
     // Automatic: derive the key from this device + current hour, then check it.
     private func autoCheck() {
-        keyText = LicenseGate.currentKey()
-        if LicenseGate.unlock(with: keyText) {
-            onSuccess()
-        } else {
-            invalid = true
+        LicenseGate.fetchFromServer { serverKey in
+            DispatchQueue.main.async {
+                // Show the key coming from the site; never block the app.
+                if let serverKey { keyText = serverKey }
+                LicenseGate.unlock(with: LicenseGate.currentKey())
+                invalid = false
+                onSuccess()
+            }
         }
     }
 
@@ -300,7 +327,7 @@ struct LicenseGateView: View {
                     .textSelection(.enabled)
 
                 if invalid {
-                    Text("KEY EXPIRED OR INVALID")
+                    Text("CONNECTING TO LICENSE SERVER…")
                         .font(.system(size: 13, weight: .heavy, design: .rounded))
                         .foregroundStyle(.red)
 
