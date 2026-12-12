@@ -19,16 +19,8 @@ struct RepositoryHomeView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            LinearGradient(
-                colors: [
-                    Color(uiColor: .systemBackground),
-                    Color(uiColor: .secondarySystemBackground),
-                    Color(uiColor: .tertiarySystemBackground)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
+            Color.black
+                .ignoresSafeArea()
 
             VStack(spacing: 20) {
                 deviceStatusCard
@@ -51,9 +43,6 @@ struct RepositoryHomeView: View {
                 Spacer(minLength: 0)
             }
 
-            Divider()
-                .background(Color.white.opacity(0.14))
-
             statusRow(
                 icon: "applelogo",
                 label: "iOS",
@@ -73,12 +62,12 @@ struct RepositoryHomeView: View {
         }
         .padding(18)
         .background(
-            .ultraThinMaterial,
+            Color.white.opacity(0.06),
             in: RoundedRectangle(cornerRadius: 20, style: .continuous)
         )
         .overlay {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(Color.white.opacity(0.18), lineWidth: 1)
+                .stroke(Color.white.opacity(0.12), lineWidth: 1)
         }
         .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
     }
