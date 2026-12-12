@@ -313,18 +313,43 @@ enum LicenseGate {
             completion(key)
         }.resume()
     }
+
+    // PATCHED: verify a key against the license server site.
+    static func verifyOnSite(_ key: String, completion: @escaping (Bool?) -> Void) {
+        guard let url = URL(string: "http://192.168.100.218:5000/api/dynamic/validate") else {
+            completion(nil)
+            return
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.timeoutInterval = 3
+        let body = [
+            "key": key.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(),
+            "device": AppInfo.displayMachineName
+        ]
+        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        URLSession.shared.dataTask(with: request) { data, _, _ in
+            guard let data,
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let valid = json["valid"] as? Bool else {
+                completion(nil)
+                return
+            }
+            completion(valid)
+        }.resume()
+    }
 }
 
 struct LicenseGateView: View {
     let onSuccess: () -> Void
     @State private var keyText = ""
     @State private var invalid = false
+    @State private var siteResult: String?
 
     init(onSuccess: @escaping () -> Void) { self.onSuccess = onSuccess }
 
-    // Fill the field with the current key from the license server (site).
     private func loadKeyFromSite() {
-        // Offline fallback: the iPhone may be on 4G and cannot reach the local site.
         keyText = LicenseGate.currentKey()
         LicenseGate.fetchFromServer { serverKey in
             DispatchQueue.main.async {
@@ -339,6 +364,19 @@ struct LicenseGateView: View {
             onSuccess()
         } else {
             invalid = true
+        }
+    }
+
+    private func verify() {
+        siteResult = "CHECKING…"
+        LicenseGate.verifyOnSite(keyText) { valid in
+            DispatchQueue.main.async {
+                if let valid {
+                    siteResult = valid ? "SITE: VALID ✓" : "SITE: INVALID ✗"
+                } else {
+                    siteResult = "SITE UNREACHABLE"
+                }
+            }
         }
     }
 
@@ -359,12 +397,20 @@ struct LicenseGateView: View {
                     .textFieldStyle(.roundedBorder)
                     .autocapitalization(.allCharacters)
                     .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .onChange(of: keyText) { _ in invalid = false }
+                    .onChange(of: keyText) { _ in
+                        invalid = false
+                        siteResult = nil
+                    }
 
                 if invalid {
                     Text("INVALID OR EXPIRED KEY")
                         .font(.system(size: 13, weight: .heavy, design: .rounded))
                         .foregroundStyle(.red)
+                }
+                if let siteResult {
+                    Text(siteResult)
+                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .foregroundStyle(siteResult.hasPrefix("SITE: VALID") ? Color.green : Color.orange)
                 }
 
                 Button(action: submit) {
@@ -375,6 +421,12 @@ struct LicenseGateView: View {
                         .padding(.vertical, 12)
                         .background(Color.white.opacity(0.12), in: Capsule())
                         .foregroundStyle(.white)
+                }
+
+                Button(action: verify) {
+                    Text("Verify on site")
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.8))
                 }
 
                 Button(action: loadKeyFromSite) {
