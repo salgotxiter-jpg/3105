@@ -34,27 +34,26 @@ struct RepositoryHomeView: View {
     private var deviceStatusCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
-                Image(systemName: "shield.fill")
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(.white)
+                Text("🛡️")
+                    .font(.system(size: 19))
                 Text("DEVICE STATUS")
-                    .font(.headline.weight(.bold))
+                    .font(.system(size: 17, weight: .heavy))
                     .foregroundStyle(.white)
                 Spacer(minLength: 0)
             }
 
             statusRow(
-                icon: "applelogo",
+                icon: "🍎",
                 label: "iOS",
                 value: AppInfo.osVersion
             )
             statusRow(
-                icon: "iphone",
+                icon: "📱",
                 label: "Device",
                 value: AppInfo.displayMachineName
             )
             statusRow(
-                icon: deviceSupported ? "checkmark.circle.fill" : "xmark.circle.fill",
+                icon: deviceSupported ? "✅" : "❌",
                 label: "Support",
                 value: deviceSupported ? "SUPPORTED" : "UNSUPPORTED",
                 valueColor: deviceSupported ? Color.green : Color.red
@@ -76,18 +75,17 @@ struct RepositoryHomeView: View {
         icon: String,
         label: String,
         value: String,
-        valueColor: Color = .primary
+        valueColor: Color = .white
     ) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .frame(width: 24)
+            Text(icon)
+                .font(.system(size: 17))
+                .frame(width: 26)
             Text(label)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.white.opacity(0.55))
             Spacer(minLength: 8)
             Text(value)
-                .fontWeight(.bold)
+                .font(.system(size: 17, weight: .heavy))
                 .foregroundStyle(valueColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
