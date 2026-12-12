@@ -267,7 +267,7 @@ enum LicenseGate {
         guard isValid(clean) else { return false }
         UserDefaults.standard.set("\(AppInfo.displayMachineName)|\(clean)", forKey: storageKey)
         var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = TimeZone(secondsFromGMT: 0)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
         let end = cal.nextDate(
             after: Date(),
             matching: DateComponents(minute: 0, second: 0),
