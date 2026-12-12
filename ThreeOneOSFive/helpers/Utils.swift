@@ -3,6 +3,7 @@ import UIKit
 import Darwin
 import Combine
 import CryptoKit
+import SwiftUI
 
 // MARK: - Global logger
 class AppLog: ObservableObject {
@@ -266,6 +267,8 @@ struct LicenseGateView: View {
     let onSuccess: () -> Void
     @State private var keyText = ""
     @State private var invalid = false
+
+    init(onSuccess: @escaping () -> Void) { self.onSuccess = onSuccess }
 
     var body: some View {
         ZStack {
