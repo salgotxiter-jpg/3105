@@ -9,10 +9,100 @@ struct RepositoryHomeView: View {
     let onOpenSettings: () -> Void
     let onOpenLogs: () -> Void
 
+    private var deviceSupported: Bool {
+        let v = AppInfo.versionTuple
+        return ExploitSupportPolicy.isSupported(
+            major: v.major, minor: v.minor, patch: v.patch,
+            build: AppInfo.osBuild
+        )
+    }
+
     var body: some View {
-        // PATCHED: Home is a blank white page
-        Color(uiColor: .systemBackground)
+        ZStack(alignment: .top) {
+            LinearGradient(
+                colors: [
+                    Color(uiColor: .systemBackground),
+                    Color(uiColor: .secondarySystemBackground),
+                    Color(uiColor: .tertiarySystemBackground)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
             .ignoresSafeArea()
+
+            VStack(spacing: 20) {
+                deviceStatusCard
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 28)
+        }
+    }
+
+    private var deviceStatusCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                Image(systemName: "shield.fill")
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(.white)
+                Text("DEVICE STATUS")
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(.white)
+                Spacer(minLength: 0)
+            }
+
+            Divider()
+                .background(Color.white.opacity(0.14))
+
+            statusRow(
+                icon: "applelogo",
+                label: "iOS",
+                value: AppInfo.osVersion
+            )
+            statusRow(
+                icon: "iphone",
+                label: "Device",
+                value: AppInfo.displayMachineName
+            )
+            statusRow(
+                icon: deviceSupported ? "checkmark.circle.fill" : "xmark.circle.fill",
+                label: "Support",
+                value: deviceSupported ? "SUPPORTED" : "UNSUPPORTED",
+                valueColor: deviceSupported ? Color.green : Color.red
+            )
+        }
+        .padding(18)
+        .background(
+            .ultraThinMaterial,
+            in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(Color.white.opacity(0.18), lineWidth: 1)
+        }
+        .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
+    }
+
+    private func statusRow(
+        icon: String,
+        label: String,
+        value: String,
+        valueColor: Color = .primary
+    ) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 24)
+            Text(label)
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 8)
+            Text(value)
+                .fontWeight(.bold)
+                .foregroundStyle(valueColor)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
     }
 
     private var emptyContent: some View {
