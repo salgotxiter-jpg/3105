@@ -50,10 +50,12 @@ struct FeatureVisibility: Equatable {
         switch section {
         case .files:
             return developerModeEnabled
+        case .home:
+            return true // PATCHED: Home visible (blank page)
         case .installed:
             return true
         default:
-            return false // PATCHED: Home/New/Sources/Search hidden
+            return false // PATCHED: New/Sources/Search hidden
         }
     }
 }
