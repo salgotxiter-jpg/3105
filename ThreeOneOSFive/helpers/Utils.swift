@@ -217,6 +217,8 @@ enum LicenseGate {
     private static let secret = "ESTRAL-3105-SHARED-SECRET-2026"
     private static let site = "ESTRAL"
     static let storageKey = "estral.license.unlock.v1"
+    static let expiryKey = "estral.license.expiry.v1"
+    static let durationLabel = "1 Hour"
 
     private static let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
     private static let hourFormatter: DateFormatter = {
@@ -254,11 +256,24 @@ enum LicenseGate {
         return hours.contains { clean == key(for: AppInfo.displayMachineName, hour: hourFormatter.string(from: $0)) }
     }
 
+    static var expiryDate: Date? {
+        let t = UserDefaults.standard.double(forKey: expiryKey)
+        return t > 0 ? Date(timeIntervalSince1970: t) : nil
+    }
+
     @discardableResult
     static func unlock(with candidate: String) -> Bool {
         let clean = candidate.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         guard isValid(clean) else { return false }
         UserDefaults.standard.set("\(AppInfo.displayMachineName)|\(clean)", forKey: storageKey)
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)
+        let end = cal.nextDate(
+            after: Date(),
+            matching: DateComponents(minute: 0, second: 0),
+            matchingPolicy: .nextTime
+        ) ?? Date().addingTimeInterval(3600)
+        UserDefaults.standard.set(end.timeIntervalSince1970, forKey: expiryKey)
         return true
     }
 
