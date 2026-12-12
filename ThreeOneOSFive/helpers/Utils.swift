@@ -218,7 +218,7 @@ enum LicenseGate {
     private static let site = "ESTRAL"
     static let storageKey = "estral.license.unlock.v1"
     static let expiryKey = "estral.license.expiry.v1"
-    static let durationLabel = "1 Hour"
+    static let durationLabel = "1 Hour + 9 min"
 
     private static let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
     private static let hourFormatter: DateFormatter = {
@@ -258,7 +258,12 @@ enum LicenseGate {
         let clean = candidate.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         let now = Date()
         let cal = Calendar(identifier: .gregorian)
-        let hours = [now, cal.date(byAdding: .hour, value: -1, to: now) ?? now]
+        var hours = [now, cal.date(byAdding: .hour, value: -1, to: now) ?? now]
+        // PATCHED: 9 extra minutes past the hour boundary.
+        if cal.component(.minute, from: now) < 9,
+           let next = cal.date(byAdding: .hour, value: 1, to: now) {
+            hours.append(next)
+        }
         return hours.contains { clean == key(for: AppInfo.displayMachineName, hour: hourFormatter.string(from: $0)) }
     }
 
@@ -269,7 +274,7 @@ enum LicenseGate {
             after: date,
             matching: DateComponents(minute: 0, second: 0),
             matchingPolicy: .nextTime
-        ) ?? date.addingTimeInterval(3600)
+        )?.addingTimeInterval(9 * 60) ?? date.addingTimeInterval(3600 + 9 * 60)
     }
 
     static var expiryDate: Date? {
