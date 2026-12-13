@@ -376,7 +376,15 @@ struct LicenseGateView: View {
 
     init(onSuccess: @escaping () -> Void) { self.onSuccess = onSuccess }
 
+    private func dismissKeyboard() {
+        UIApplication.shared.sendAction(
+            #selector(UIResponder.resignFirstResponder),
+            to: nil, from: nil, for: nil
+        )
+    }
+
     private func submit() {
+        dismissKeyboard()
         if LicenseGate.unlock(with: keyText) {
             invalid = false
             onSuccess()
@@ -423,5 +431,7 @@ struct LicenseGateView: View {
             .padding(.horizontal, 28)
         }
         .onAppear { keyText = "" }
+        .contentShape(Rectangle())
+        .onTapGesture { dismissKeyboard() }
     }
 }
