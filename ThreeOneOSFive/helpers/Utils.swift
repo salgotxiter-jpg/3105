@@ -218,7 +218,6 @@ enum LicenseGate {
     private static let site = "ESTRAL"
     static let storageKey = "estral.license.unlock.v1"
     static let expiryKey = "estral.license.expiry.v1"
-    static let durationLabel = "Site-defined"
 
     private static let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
     private static let hourFormatter: DateFormatter = {
@@ -229,17 +228,38 @@ enum LicenseGate {
         return f
     }()
 
-    static var isUnlocked: Bool {
-        guard let stored = UserDefaults.standard.string(forKey: storageKey) else { return false }
-        let parts = stored.split(separator: "|", maxSplits: 1).map(String.init)
-        guard parts.count == 2, parts[0] == AppInfo.displayMachineName else { return false }
-        return isValid(parts[1])
+    // Character at index 2 mirrors the server's duration_codes.
+    private static let durations: [Character: TimeInterval] = [
+        "1": 60, "H": 3600, "D": 86400, "W": 604800, "M": 2592000
+    ]
+    private static let durationNames: [Character: String] = [
+        "1": "1 minute", "H": "1 hour", "D": "1 day",
+        "W": "7 days", "M": "30 days", "L": "Lifetime"
+    ]
+
+    static var durationLabel: String {
+        guard let key = storedKey, key.count > 2 else { return "1 minute" }
+        let code = key[key.index(key.startIndex, offsetBy: 2)]
+        return durationNames[code] ?? "1 minute"
     }
 
     private static var storedKey: String? {
         guard let stored = UserDefaults.standard.string(forKey: storageKey) else { return nil }
         let parts = stored.split(separator: "|", maxSplits: 1).map(String.init)
         return parts.count == 2 ? parts[1] : nil
+    }
+
+    private static var rawExpiry: Date? {
+        let t = UserDefaults.standard.double(forKey: expiryKey)
+        return t > 0 ? Date(timeIntervalSince1970: t) : nil
+    }
+
+    static var isUnlocked: Bool {
+        guard let stored = UserDefaults.standard.string(forKey: storageKey) else { return false }
+        let parts = stored.split(separator: "|", maxSplits: 1).map(String.init)
+        guard parts.count == 2, parts[0] == AppInfo.displayMachineName,
+              let expiry = rawExpiry else { return false }
+        return Date() < expiry
     }
 
     static func key(for device: String, hour: String) -> String {
@@ -256,25 +276,19 @@ enum LicenseGate {
 
     static func isValid(_ candidate: String) -> Bool {
         let clean = candidate.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        // Accept any key issued by the site (1 min / hour / day / 7 days / 30 days / Lifetime).
         guard clean.count == 15, clean.hasPrefix("MA") else { return false }
-        return clean.dropFirst().allSatisfy { $0.isUppercase || $0.isNumber }
-    }
-
-    static func nextHourEnd(from date: Date = Date()) -> Date {
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = TimeZone(secondsFromGMT: 0)!
-        return cal.nextDate(
-            after: date,
-            matching: DateComponents(minute: 0, second: 0),
-            matchingPolicy: .nextTime
-        ) ?? date.addingTimeInterval(3600)
+        guard clean.dropFirst().allSatisfy({ $0.isUppercase || $0.isNumber }) else { return false }
+        // The exact key already used must be expired before it can be reused.
+        if clean == storedKey {
+            guard let expiry = rawExpiry else { return false }
+            return Date() < expiry
+        }
+        return true
     }
 
     static var expiryDate: Date? {
-        // Duration is controlled by the site, not the device clock.
-        guard isUnlocked else { return nil }
-        return Date.distantFuture
+        guard storedKey != nil else { return nil }
+        return rawExpiry ?? Date.distantPast
     }
 
     @discardableResult
@@ -282,7 +296,11 @@ enum LicenseGate {
         let clean = candidate.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         guard isValid(clean) else { return false }
         UserDefaults.standard.set("\(AppInfo.displayMachineName)|\(clean)", forKey: storageKey)
-        UserDefaults.standard.set(nextHourEnd().timeIntervalSince1970, forKey: expiryKey)
+        let code = clean[clean.index(clean.startIndex, offsetBy: 2)]
+        let expiry = code == "L"
+            ? Date.distantFuture
+            : Date().addingTimeInterval(durations[code] ?? 60)
+        UserDefaults.standard.set(expiry.timeIntervalSince1970, forKey: expiryKey)
         return true
     }
 
