@@ -218,6 +218,7 @@ enum LicenseGate {
     private static let site = "ESTRAL"
     static let storageKey = "estral.license.unlock.v1"
     static let expiryKey = "estral.license.expiry.v1"
+    static let usedKeyKey = "estral.license.used.v1"
 
     private static let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
     private static let hourFormatter: DateFormatter = {
@@ -249,6 +250,11 @@ enum LicenseGate {
         return parts.count == 2 ? parts[1] : nil
     }
 
+    private static var usedKeys: [String] {
+        get { UserDefaults.standard.stringArray(forKey: usedKeyKey) ?? [] }
+        set { UserDefaults.standard.set(newValue, forKey: usedKeyKey) }
+    }
+
     private static var rawExpiry: Date? {
         let t = UserDefaults.standard.double(forKey: expiryKey)
         return t > 0 ? Date(timeIntervalSince1970: t) : nil
@@ -278,6 +284,8 @@ enum LicenseGate {
         let clean = candidate.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         guard clean.count == 15, clean.hasPrefix("MA") else { return false }
         guard clean.dropFirst().allSatisfy({ $0.isUppercase || $0.isNumber }) else { return false }
+        // A key can never be used a second time, even after a new key is activated.
+        guard !usedKeys.contains(clean) else { return false }
         // The exact key already used must be expired before it can be reused.
         if clean == storedKey {
             guard let expiry = rawExpiry else { return false }
@@ -296,6 +304,8 @@ enum LicenseGate {
         let clean = candidate.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         guard isValid(clean) else { return false }
         UserDefaults.standard.set("\(AppInfo.displayMachineName)|\(clean)", forKey: storageKey)
+        var used = usedKeys
+        if !used.contains(clean) { used.append(clean); usedKeys = used }
         let code = clean[clean.index(clean.startIndex, offsetBy: 2)]
         let expiry = code == "L"
             ? Date.distantFuture
@@ -364,12 +374,8 @@ struct LicenseGateView: View {
     init(onSuccess: @escaping () -> Void) { self.onSuccess = onSuccess }
 
     private func loadKeyFromSite() {
-        keyText = LicenseGate.currentKey()
-        LicenseGate.fetchFromServer { serverKey in
-            DispatchQueue.main.async {
-                if let serverKey { keyText = serverKey }
-            }
-        }
+        // No auto-fill. A fresh key must be entered from the site.
+        keyText = ""
     }
 
     private func submit() {
@@ -451,6 +457,6 @@ struct LicenseGateView: View {
             }
             .padding(.horizontal, 28)
         }
-        .onAppear { loadKeyFromSite() }
+        .onAppear { keyText = "" }
     }
 }
