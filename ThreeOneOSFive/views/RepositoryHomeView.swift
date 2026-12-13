@@ -25,8 +25,16 @@ struct RepositoryHomeView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            Color.black
-                .ignoresSafeArea()
+            ZStack {
+                Image("BackgroundImage")
+                    .resizable()
+                    .scaledToFill()
+                    .rotationEffect(.degrees(-2))
+                    .scaleEffect(1.15)
+                    .ignoresSafeArea()
+                Color.black.opacity(0.45)
+                    .ignoresSafeArea()
+            }
 
             VStack(spacing: 20) {
                 deviceStatusCard
