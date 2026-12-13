@@ -406,7 +406,7 @@ struct LicenseGateView: View {
                     .font(.system(size: 13, design: .rounded))
                     .foregroundStyle(Color.white.opacity(0.55))
 
-                TextField("MA...", text: $keyText)
+                TextField("Enter your key", text: $keyText)
                     .textFieldStyle(.roundedBorder)
                     .autocapitalization(.allCharacters)
                     .font(.system(size: 18, weight: .bold, design: .rounded))
@@ -428,7 +428,17 @@ struct LicenseGateView: View {
                         .foregroundStyle(.white)
                 }
             }
-            .padding(.horizontal, 28)
+            .padding(24)
+            .background(
+                Color.white.opacity(0.07),
+                in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .stroke(Color.white.opacity(0.12), lineWidth: 1)
+            }
+            .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
+            .padding(.horizontal, 24)
         }
         .onAppear { keyText = "" }
         .contentShape(Rectangle())
