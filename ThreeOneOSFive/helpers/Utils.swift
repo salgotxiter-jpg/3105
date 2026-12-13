@@ -395,7 +395,7 @@ struct LicenseGateView: View {
 
     var body: some View {
         ZStack {
-            DotFieldView()
+            Color.black.ignoresSafeArea()
 
             VStack(spacing: 18) {
                 // Emoji stands alone above the card.
