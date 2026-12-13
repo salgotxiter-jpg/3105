@@ -1,5 +1,6 @@
 import SwiftUI
 import Combine
+import Darwin
 
 struct RepositoryHomeView: View {
     @Environment(\.appLanguage) private var language
@@ -27,6 +28,7 @@ struct RepositoryHomeView: View {
             VStack(spacing: 20) {
                 deviceStatusCard
                 licenseStatusCard
+                exitCard
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 20)
@@ -38,6 +40,43 @@ struct RepositoryHomeView: View {
                 }
             }
         }
+    }
+
+    private var exitCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                Image(systemName: "power")
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(.white)
+                Text("EXIT")
+                    .font(.system(size: 17, weight: .heavy, design: .rounded))
+                    .kerning(0.8)
+                    .foregroundStyle(.white)
+                Spacer(minLength: 0)
+            }
+
+            Button {
+                exit(0)
+            } label: {
+                Text("EXIT APP")
+                    .font(.system(size: 17, weight: .heavy, design: .rounded))
+                    .kerning(0.6)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(Color.red.opacity(0.18), in: Capsule())
+                    .foregroundStyle(Color.red)
+            }
+        }
+        .padding(18)
+        .background(
+            Color.white.opacity(0.07),
+            in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(Color.white.opacity(0.12), lineWidth: 1)
+        }
+        .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
     }
 
     private var timeLeftText: String {
