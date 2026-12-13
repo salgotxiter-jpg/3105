@@ -89,7 +89,7 @@ struct PatchProjectsView: View {
 
     var body: some View {
         ZStack {
-            DotFieldView()
+            Color.black.ignoresSafeArea()
 
             NavigationStack {
             VStack(spacing: 0) {
