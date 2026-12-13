@@ -56,9 +56,7 @@ struct RepositoryHomeView: View {
             }
 
             Button {
-                UserDefaults.standard.removeObject(forKey: LicenseGate.storageKey)
-                UserDefaults.standard.removeObject(forKey: LicenseGate.expiryKey)
-                UserDefaults.standard.removeObject(forKey: LicenseGate.usedKeyKey)
+                // Only return to the key screen — never reset or clear the license.
                 NotificationCenter.default.post(name: .licenseExpired, object: nil)
             } label: {
                 Text("EXIT KEY")
