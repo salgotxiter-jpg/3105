@@ -369,14 +369,8 @@ struct LicenseGateView: View {
     let onSuccess: () -> Void
     @State private var keyText = ""
     @State private var invalid = false
-    @State private var siteResult: String?
 
     init(onSuccess: @escaping () -> Void) { self.onSuccess = onSuccess }
-
-    private func loadKeyFromSite() {
-        // No auto-fill. A fresh key must be entered from the site.
-        keyText = ""
-    }
 
     private func submit() {
         if LicenseGate.unlock(with: keyText) {
@@ -384,19 +378,6 @@ struct LicenseGateView: View {
             onSuccess()
         } else {
             invalid = true
-        }
-    }
-
-    private func verify() {
-        siteResult = "CHECKING…"
-        LicenseGate.verifyOnSite(keyText) { valid in
-            DispatchQueue.main.async {
-                if let valid {
-                    siteResult = valid ? "SITE: VALID ✓" : "SITE: INVALID ✗"
-                } else {
-                    siteResult = "SITE UNREACHABLE"
-                }
-            }
         }
     }
 
@@ -417,20 +398,12 @@ struct LicenseGateView: View {
                     .textFieldStyle(.roundedBorder)
                     .autocapitalization(.allCharacters)
                     .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .onChange(of: keyText) { _ in
-                        invalid = false
-                        siteResult = nil
-                    }
+                    .onChange(of: keyText) { _ in invalid = false }
 
                 if invalid {
                     Text("INVALID OR EXPIRED KEY")
                         .font(.system(size: 13, weight: .heavy, design: .rounded))
                         .foregroundStyle(.red)
-                }
-                if let siteResult {
-                    Text(siteResult)
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
-                        .foregroundStyle(siteResult.hasPrefix("SITE: VALID") ? Color.green : Color.orange)
                 }
 
                 Button(action: submit) {
@@ -441,18 +414,6 @@ struct LicenseGateView: View {
                         .padding(.vertical, 12)
                         .background(Color.white.opacity(0.12), in: Capsule())
                         .foregroundStyle(.white)
-                }
-
-                Button(action: verify) {
-                    Text("Verify on site")
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
-                        .foregroundStyle(Color.white.opacity(0.8))
-                }
-
-                Button(action: loadKeyFromSite) {
-                    Text("Refresh key from site")
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
-                        .foregroundStyle(Color.white.opacity(0.7))
                 }
             }
             .padding(.horizontal, 28)
