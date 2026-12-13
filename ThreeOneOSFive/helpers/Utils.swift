@@ -481,7 +481,7 @@ private struct DotParticle: Identifiable {
 struct DotFieldView: View {
     @State private var particles: [DotParticle] = []
     @State private var canvasSize: CGSize = .zero
-    private let tick = Timer.publish(every: 0.05, on: .main, in: .common).autoconnect()
+    private let tick = Timer.publish(every: 0.09, on: .main, in: .common).autoconnect()
 
     var body: some View {
         GeometryReader { geo in
@@ -512,8 +512,8 @@ struct DotFieldView: View {
             DotParticle(
                 x: CGFloat.random(in: 0...canvasSize.width),
                 y: CGFloat.random(in: 0...canvasSize.height),
-                vx: CGFloat.random(in: -0.7...0.7),
-                vy: CGFloat.random(in: -0.7...0.7),
+                vx: CGFloat.random(in: -0.22...0.22),
+                vy: CGFloat.random(in: -0.22...0.22),
                 life: CGFloat.random(in: 0.35...1),
                 size: CGFloat.random(in: 1.5...3.2)
             )
@@ -531,7 +531,7 @@ struct DotFieldView: View {
             if q.x > w { q.x -= w }
             if q.y < 0 { q.y += h }
             if q.y > h { q.y -= h }
-            q.life -= 0.012
+            q.life -= 0.005
             if q.life <= 0 {
                 q.life = 1
                 q.x = CGFloat.random(in: 0...w)
@@ -547,14 +547,14 @@ struct DotFieldView: View {
                 DotParticle(
                     x: point.x,
                     y: point.y,
-                    vx: CGFloat.random(in: -2.5...2.5),
-                    vy: CGFloat.random(in: -2.5...2.5),
+                    vx: CGFloat.random(in: -1.1...1.1),
+                    vy: CGFloat.random(in: -1.1...1.1),
                     life: 1,
                     size: CGFloat.random(in: 2...4.5)
                 )
             )
         }
-        if particles.count > 150 {
+        if particles.count > 110 {
             particles.removeFirst(particles.count - 150)
         }
     }
