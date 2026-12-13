@@ -31,7 +31,12 @@ struct RepositoryHomeView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 28)
-            .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { now = $0 }
+            .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { value in
+                now = value
+                if !LicenseGate.isUnlocked {
+                    NotificationCenter.default.post(name: .licenseExpired, object: nil)
+                }
+            }
         }
     }
 
