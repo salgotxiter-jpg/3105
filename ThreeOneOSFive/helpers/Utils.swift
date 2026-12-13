@@ -395,7 +395,15 @@ struct LicenseGateView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Image("BackgroundImage")
+                .resizable()
+                .scaledToFill()
+                .rotationEffect(.degrees(-2))
+                .scaleEffect(1.15)
+                .ignoresSafeArea()
+            Color.black.opacity(0.55)
+                .ignoresSafeArea()
+
             VStack(spacing: 18) {
                 // Emoji stands alone above the card.
                 Text("🔐").font(.system(size: 44))
