@@ -88,7 +88,17 @@ struct PatchProjectsView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        ZStack {
+            Image("BackgroundImage")
+                .resizable()
+                .scaledToFill()
+                .rotationEffect(.degrees(-2))
+                .scaleEffect(1.15)
+                .ignoresSafeArea()
+            Color.black.opacity(0.55)
+                .ignoresSafeArea()
+
+            NavigationStack {
             VStack(spacing: 0) {
                 List {
                     if !hasLocalContent && (store.isBusy || isImportingWallpapers) {
@@ -141,7 +151,9 @@ struct PatchProjectsView: View {
                     }
                 }
                 .listStyle(.insetGrouped)
+                .scrollContentBackground(.hidden)
             }
+            .background(Color.clear)
             .navigationTitle(language.text("tab.installed"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -282,6 +294,7 @@ struct PatchProjectsView: View {
             }
             .onChange(of: draftCoordinator.importRequest?.id) { _ in
                 consumeExternalImport()
+            }
             }
         }
     }
