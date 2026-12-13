@@ -95,7 +95,9 @@ struct RepositoryHomeView: View {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .stroke(Color.white.opacity(0.20), lineWidth: 1)
         }
-        .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
+        .shadow(color: .black.opacity(0.60), radius: 24, x: 0, y: 14)
+        .shadow(color: .black.opacity(0.30), radius: 6, x: 0, y: 2)
+        .rotation3DEffect(.degrees(3), axis: (x: 1, y: 0, z: 0))
     }
 
     private var timeLeftText: String {
@@ -151,7 +153,9 @@ struct RepositoryHomeView: View {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .stroke(Color.white.opacity(0.20), lineWidth: 1)
         }
-        .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
+        .shadow(color: .black.opacity(0.60), radius: 24, x: 0, y: 14)
+        .shadow(color: .black.opacity(0.30), radius: 6, x: 0, y: 2)
+        .rotation3DEffect(.degrees(3), axis: (x: 1, y: 0, z: 0))
     }
 
     private func licenseRow(icon: String, label: String, value: String) -> some View {
@@ -221,7 +225,9 @@ struct RepositoryHomeView: View {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .stroke(Color.white.opacity(0.20), lineWidth: 1)
         }
-        .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
+        .shadow(color: .black.opacity(0.60), radius: 24, x: 0, y: 14)
+        .shadow(color: .black.opacity(0.30), radius: 6, x: 0, y: 2)
+        .rotation3DEffect(.degrees(3), axis: (x: 1, y: 0, z: 0))
     }
 
     private func statusRow(
