@@ -397,64 +397,65 @@ struct LicenseGateView: View {
         ZStack {
             Color.black.ignoresSafeArea()
             VStack(spacing: 18) {
+                // Emoji stands alone above the card.
                 Text("🔐").font(.system(size: 44))
-                Text("DEVICE LICENSE")
-                    .font(.system(size: 24, weight: .heavy, design: .rounded))
-                    .kerning(0.8)
-                    .foregroundStyle(.white)
-                Text("Key expired — enter the new key")
-                    .font(.system(size: 13, design: .rounded))
-                    .foregroundStyle(Color.white.opacity(0.55))
 
-                VStack(spacing: 12) {
-                    TextField("Enter your key", text: $keyText)
-                        .autocapitalization(.allCharacters)
-                        .font(.system(size: 18, weight: .bold, design: .rounded))
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 14)
-                        .background(Color.black.opacity(0.45), in: Capsule())
-                        .overlay {
-                            Capsule()
-                                .stroke(Color.white.opacity(0.14), lineWidth: 1)
+                VStack(spacing: 18) {
+                    Text("DEVICE LICENSE")
+                        .font(.system(size: 24, weight: .heavy, design: .rounded))
+                        .kerning(0.8)
+                        .foregroundStyle(.white)
+
+                    VStack(spacing: 12) {
+                        TextField("Enter your key", text: $keyText)
+                            .autocapitalization(.allCharacters)
+                            .font(.system(size: 18, weight: .bold, design: .rounded))
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 14)
+                            .background(Color.black.opacity(0.45), in: Capsule())
+                            .overlay {
+                                Capsule()
+                                    .stroke(Color.white.opacity(0.14), lineWidth: 1)
+                            }
+                            .onChange(of: keyText) { _ in invalid = false }
+
+                        if invalid {
+                            Text("INVALID OR EXPIRED KEY")
+                                .font(.system(size: 13, weight: .heavy, design: .rounded))
+                                .foregroundStyle(.red)
                         }
-                        .onChange(of: keyText) { _ in invalid = false }
 
-                    if invalid {
-                        Text("INVALID OR EXPIRED KEY")
-                            .font(.system(size: 13, weight: .heavy, design: .rounded))
-                            .foregroundStyle(.red)
+                        Button(action: submit) {
+                            Text("UNLOCK")
+                                .font(.system(size: 17, weight: .heavy, design: .rounded))
+                                .kerning(0.6)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                                .background(Color.white.opacity(0.12), in: Capsule())
+                                .foregroundStyle(.white)
+                        }
                     }
-
-                    Button(action: submit) {
-                        Text("UNLOCK")
-                            .font(.system(size: 17, weight: .heavy, design: .rounded))
-                            .kerning(0.6)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                            .background(Color.white.opacity(0.12), in: Capsule())
-                            .foregroundStyle(.white)
+                    .padding(16)
+                    .background(
+                        Color.white.opacity(0.05),
+                        in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    )
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(Color.white.opacity(0.10), lineWidth: 1)
                     }
                 }
-                .padding(16)
+                .padding(24)
                 .background(
-                    Color.white.opacity(0.05),
-                    in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    Color.white.opacity(0.07),
+                    in: RoundedRectangle(cornerRadius: 20, style: .continuous)
                 )
                 .overlay {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(Color.white.opacity(0.10), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(Color.white.opacity(0.12), lineWidth: 1)
                 }
+                .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
             }
-            .padding(24)
-            .background(
-                Color.white.opacity(0.07),
-                in: RoundedRectangle(cornerRadius: 20, style: .continuous)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .stroke(Color.white.opacity(0.12), lineWidth: 1)
-            }
-            .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
             .padding(.horizontal, 24)
         }
         .onAppear { keyText = "" }
