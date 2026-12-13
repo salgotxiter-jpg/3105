@@ -89,14 +89,7 @@ struct PatchProjectsView: View {
 
     var body: some View {
         ZStack {
-            Image("BackgroundImage")
-                .resizable()
-                .scaledToFill()
-                .rotationEffect(.degrees(-2))
-                .scaleEffect(1.15)
-                .ignoresSafeArea()
-            Color.black.opacity(0.55)
-                .ignoresSafeArea()
+            DotFieldView()
 
             NavigationStack {
             VStack(spacing: 0) {
