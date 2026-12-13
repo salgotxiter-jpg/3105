@@ -398,8 +398,17 @@ struct LicenseGateView: View {
             Color.black.ignoresSafeArea()
 
             VStack(spacing: 18) {
-                // Emoji stands alone above the card.
-                Text("🔐").font(.system(size: 44))
+                // Avatar from the license site, above the card.
+                Image("GateAvatar")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 92, height: 92)
+                    .clipShape(Circle())
+                    .overlay {
+                        Circle().stroke(Color.white.opacity(0.25), lineWidth: 2)
+                    }
+                    .shadow(color: .black.opacity(0.5), radius: 12, y: 6)
+                    .offset(y: -12)
 
                 VStack(spacing: 18) {
                     Text("DEVICE LICENSE")
