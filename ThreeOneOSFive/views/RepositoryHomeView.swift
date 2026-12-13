@@ -25,7 +25,7 @@ struct RepositoryHomeView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            DotFieldView()
+            Color.black.ignoresSafeArea()
 
             VStack(spacing: 20) {
                 deviceStatusCard
