@@ -8,6 +8,9 @@ struct RepositoryHomeView: View {
     @EnvironmentObject private var store: PackageRepositoryStore
     @State private var feed: [RepositoryPackageRecord] = []
     @State private var now = Date()
+    @State private var expandedDevice = true
+    @State private var expandedLicense = true
+    @State private var expandedExit = true
 
     let onOpenSettings: () -> Void
     let onOpenLogs: () -> Void
@@ -53,9 +56,15 @@ struct RepositoryHomeView: View {
                     .kerning(0.8)
                     .foregroundStyle(.white)
                 Spacer(minLength: 0)
+                Image(systemName: expandedExit ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(0.55))
             }
+            .contentShape(Rectangle())
+            .onTapGesture { withAnimation { expandedExit.toggle() } }
 
-            Button {
+            if expandedExit {
+                Button {
                 // Only return to the key screen — never reset or clear the license.
                 NotificationCenter.default.post(name: .licenseExpired, object: nil)
             } label: {
@@ -66,6 +75,7 @@ struct RepositoryHomeView: View {
                     .padding(.vertical, 12)
                     .background(Color.red.opacity(0.18), in: Capsule())
                     .foregroundStyle(Color.red)
+                }
             }
         }
         .padding(18)
@@ -111,11 +121,18 @@ struct RepositoryHomeView: View {
                     .kerning(0.8)
                     .foregroundStyle(.white)
                 Spacer(minLength: 0)
+                Image(systemName: expandedLicense ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(0.55))
             }
+            .contentShape(Rectangle())
+            .onTapGesture { withAnimation { expandedLicense.toggle() } }
 
-            licenseRow(icon: "timer", label: "Time left", value: timeLeftText)
-            licenseRow(icon: "calendar.badge.clock", label: "Valid for", value: LicenseGate.durationLabel)
-            licenseRow(icon: "number", label: "Key", value: maskedKey)
+            if expandedLicense {
+                licenseRow(icon: "timer", label: "Time left", value: timeLeftText)
+                licenseRow(icon: "calendar.badge.clock", label: "Valid for", value: LicenseGate.durationLabel)
+                licenseRow(icon: "number", label: "Key", value: maskedKey)
+            }
         }
         .padding(18)
         .background(
@@ -160,9 +177,15 @@ struct RepositoryHomeView: View {
                     .kerning(0.8)
                     .foregroundStyle(.white)
                 Spacer(minLength: 0)
+                Image(systemName: expandedDevice ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(0.55))
             }
+            .contentShape(Rectangle())
+            .onTapGesture { withAnimation { expandedDevice.toggle() } }
 
-            statusRow(
+            if expandedDevice {
+                statusRow(
                 icon: "applelogo",
                 label: "iOS",
                 value: AppInfo.osVersion
@@ -178,7 +201,8 @@ struct RepositoryHomeView: View {
                 label: "Support",
                 value: deviceSupported ? "SUPPORTED" : "UNSUPPORTED",
                 valueColor: deviceSupported ? Color.green : Color.red
-            )
+                )
+            }
         }
         .padding(18)
         .background(
