@@ -45,10 +45,10 @@ struct RepositoryHomeView: View {
     private var exitCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
-                Image(systemName: "power")
+                Image(systemName: "key.fill")
                     .font(.system(size: 18, weight: .bold))
                     .foregroundStyle(.white)
-                Text("EXIT")
+                Text("EXIT KEY")
                     .font(.system(size: 17, weight: .heavy, design: .rounded))
                     .kerning(0.8)
                     .foregroundStyle(.white)
@@ -56,9 +56,12 @@ struct RepositoryHomeView: View {
             }
 
             Button {
-                exit(0)
+                UserDefaults.standard.removeObject(forKey: LicenseGate.storageKey)
+                UserDefaults.standard.removeObject(forKey: LicenseGate.expiryKey)
+                UserDefaults.standard.removeObject(forKey: LicenseGate.usedKeyKey)
+                NotificationCenter.default.post(name: .licenseExpired, object: nil)
             } label: {
-                Text("EXIT APP")
+                Text("EXIT KEY")
                     .font(.system(size: 17, weight: .heavy, design: .rounded))
                     .kerning(0.6)
                     .frame(maxWidth: .infinity)
