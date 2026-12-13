@@ -284,7 +284,9 @@ enum LicenseGate {
         let clean = candidate.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         guard clean.count == 15, clean.hasPrefix("MA") else { return false }
         guard clean.dropFirst().allSatisfy({ $0.isUppercase || $0.isNumber }) else { return false }
-        // A key can never be used a second time, even after a new key is activated.
+        // Re-entering the current, still-valid key keeps its original expiry.
+        if clean == storedKey, let expiry = rawExpiry, Date() < expiry { return true }
+        // A different key can never be used a second time.
         guard !usedKeys.contains(clean) else { return false }
         // The exact key already used must be expired before it can be reused.
         if clean == storedKey {
@@ -303,6 +305,8 @@ enum LicenseGate {
     static func unlock(with candidate: String) -> Bool {
         let clean = candidate.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         guard isValid(clean) else { return false }
+        // Same still-valid key: keep the stored expiry, do not restart the clock.
+        if clean == storedKey, let expiry = rawExpiry, Date() < expiry { return true }
         UserDefaults.standard.set("\(AppInfo.displayMachineName)|\(clean)", forKey: storageKey)
         var used = usedKeys
         if !used.contains(clean) { used.append(clean); usedKeys = used }
