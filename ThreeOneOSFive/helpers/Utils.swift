@@ -481,7 +481,8 @@ private struct DotParticle: Identifiable {
 struct DotFieldView: View {
     @State private var particles: [DotParticle] = []
     @State private var canvasSize: CGSize = .zero
-    private let tick = Timer.publish(every: 0.09, on: .main, in: .common).autoconnect()
+    @State private var lastPoint: CGPoint?
+    private let tick = Timer.publish(every: 0.05, on: .main, in: .common).autoconnect()
 
     var body: some View {
         GeometryReader { geo in
@@ -489,73 +490,61 @@ struct DotFieldView: View {
                 Color.black.ignoresSafeArea()
                 ForEach(particles) { p in
                     Circle()
-                        .fill(Color.white.opacity(Double(max(0, min(1, p.life))) * 0.85))
+                        .fill(Color.white.opacity(Double(max(0, min(1, p.life))) * 0.9))
                         .frame(width: p.size, height: p.size)
                         .position(x: p.x, y: p.y)
                 }
             }
             .contentShape(Rectangle())
-            .onAppear {
-                canvasSize = geo.size
-                seed()
-            }
+            .onAppear { canvasSize = geo.size }
             .onChange(of: geo.size) { canvasSize = $0 }
             .onReceive(tick) { _ in step() }
+            // Dots are created only by tapping, immediately.
             .onTapGesture { point in burst(at: point) }
         }
         .ignoresSafeArea()
     }
 
-    private func seed() {
-        guard canvasSize.width > 0 else { return }
-        particles = (0..<55).map { _ in
-            DotParticle(
-                x: CGFloat.random(in: 0...canvasSize.width),
-                y: CGFloat.random(in: 0...canvasSize.height),
-                vx: CGFloat.random(in: -0.22...0.22),
-                vy: CGFloat.random(in: -0.22...0.22),
-                life: CGFloat.random(in: 0.35...1),
-                size: CGFloat.random(in: 1.5...3.2)
-            )
-        }
+    private func makeDot(_ x: CGFloat, _ y: CGFloat) -> DotParticle {
+        DotParticle(
+            x: x,
+            y: y,
+            vx: CGFloat.random(in: -0.9...0.9),
+            vy: CGFloat.random(in: -0.9...0.9),
+            life: 1,
+            size: CGFloat.random(in: 2...4.5)
+        )
     }
 
     private func step() {
-        guard canvasSize.width > 0 else { return }
-        let w = canvasSize.width, h = canvasSize.height
-        particles = particles.map { p in
+        // No auto-dots: just move and fade what was created by taps.
+        particles = particles.compactMap { p in
             var q = p
             q.x += q.vx
             q.y += q.vy
-            if q.x < 0 { q.x += w }
-            if q.x > w { q.x -= w }
-            if q.y < 0 { q.y += h }
-            if q.y > h { q.y -= h }
-            q.life -= 0.005
-            if q.life <= 0 {
-                q.life = 1
-                q.x = CGFloat.random(in: 0...w)
-                q.y = CGFloat.random(in: 0...h)
-            }
-            return q
+            q.life -= 0.014
+            return q.life > 0 ? q : nil
         }
     }
 
     private func burst(at point: CGPoint) {
-        for _ in 0..<16 {
-            particles.append(
-                DotParticle(
-                    x: point.x,
-                    y: point.y,
-                    vx: CGFloat.random(in: -1.1...1.1),
-                    vy: CGFloat.random(in: -1.1...1.1),
-                    life: 1,
-                    size: CGFloat.random(in: 2...4.5)
-                )
-            )
+        var spawned: [DotParticle] = []
+        // Trail: follow the path from the last tap to this one.
+        if let last = lastPoint {
+            for i in 1...6 {
+                let t = CGFloat(i) / 7
+                spawned.append(makeDot(
+                    last.x + (point.x - last.x) * t,
+                    last.y + (point.y - last.y) * t
+                ))
+            }
         }
-        if particles.count > 110 {
-            particles.removeFirst(particles.count - 150)
+        // Immediate burst at the tapped point.
+        for _ in 0..<12 { spawned.append(makeDot(point.x, point.y)) }
+        lastPoint = point
+        particles.append(contentsOf: spawned)
+        if particles.count > 130 {
+            particles.removeFirst(particles.count - 130)
         }
     }
 }
