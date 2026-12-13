@@ -406,26 +406,43 @@ struct LicenseGateView: View {
                     .font(.system(size: 13, design: .rounded))
                     .foregroundStyle(Color.white.opacity(0.55))
 
-                TextField("Enter your key", text: $keyText)
-                    .textFieldStyle(.roundedBorder)
-                    .autocapitalization(.allCharacters)
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .onChange(of: keyText) { _ in invalid = false }
+                VStack(spacing: 12) {
+                    TextField("Enter your key", text: $keyText)
+                        .autocapitalization(.allCharacters)
+                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 14)
+                        .background(Color.black.opacity(0.45), in: Capsule())
+                        .overlay {
+                            Capsule()
+                                .stroke(Color.white.opacity(0.14), lineWidth: 1)
+                        }
+                        .onChange(of: keyText) { _ in invalid = false }
 
-                if invalid {
-                    Text("INVALID OR EXPIRED KEY")
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
-                        .foregroundStyle(.red)
+                    if invalid {
+                        Text("INVALID OR EXPIRED KEY")
+                            .font(.system(size: 13, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.red)
+                    }
+
+                    Button(action: submit) {
+                        Text("UNLOCK")
+                            .font(.system(size: 17, weight: .heavy, design: .rounded))
+                            .kerning(0.6)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(Color.white.opacity(0.12), in: Capsule())
+                            .foregroundStyle(.white)
+                    }
                 }
-
-                Button(action: submit) {
-                    Text("UNLOCK")
-                        .font(.system(size: 17, weight: .heavy, design: .rounded))
-                        .kerning(0.6)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .background(Color.white.opacity(0.12), in: Capsule())
-                        .foregroundStyle(.white)
+                .padding(16)
+                .background(
+                    Color.white.opacity(0.05),
+                    in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                )
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color.white.opacity(0.10), lineWidth: 1)
                 }
             }
             .padding(24)
