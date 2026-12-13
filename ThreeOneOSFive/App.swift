@@ -99,8 +99,11 @@ struct ThreeOneOSFiveApp: App {
                 if !LicenseGate.isUnlocked { showLicenseGate = true }
             }
             // PATCHED: when the key expires, return to the key screen.
-            .onReceive(Timer.publish(every: 30, on: .main, in: .common).autoconnect()) { _ in
+            .onReceive(Timer.publish(every: 5, on: .main, in: .common).autoconnect()) { _ in
                 if !LicenseGate.isUnlocked { showLicenseGate = true }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .licenseExpired)) { _ in
+                showLicenseGate = true
             }
             .onChange(of: scenePhase) { phase in
                 guard phase == .active else { return }
