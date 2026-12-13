@@ -473,3 +473,96 @@ struct LicenseGateView: View {
         .onTapGesture { dismissKeyboard() }
     }
 }
+
+// MARK: - Interactive dot field background
+private struct DotParticle: Identifiable {
+    let id = UUID()
+    var x: CGFloat
+    var y: CGFloat
+    var vx: CGFloat
+    var vy: CGFloat
+    var life: CGFloat
+    var size: CGFloat
+}
+
+struct DotFieldView: View {
+    @State private var particles: [DotParticle] = []
+    @State private var canvasSize: CGSize = .zero
+    private let tick = Timer.publish(every: 0.05, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
+                Color.black.ignoresSafeArea()
+                ForEach(particles) { p in
+                    Circle()
+                        .fill(Color.white.opacity(Double(max(0, min(1, p.life))) * 0.85))
+                        .frame(width: p.size, height: p.size)
+                        .position(x: p.x, y: p.y)
+                }
+            }
+            .contentShape(Rectangle())
+            .onAppear {
+                canvasSize = geo.size
+                seed()
+            }
+            .onChange(of: geo.size) { canvasSize = $0 }
+            .onReceive(tick) { _ in step() }
+            .onTapGesture { point in burst(at: point) }
+        }
+        .ignoresSafeArea()
+    }
+
+    private func seed() {
+        guard canvasSize.width > 0 else { return }
+        particles = (0..<55).map { _ in
+            DotParticle(
+                x: CGFloat.random(in: 0...canvasSize.width),
+                y: CGFloat.random(in: 0...canvasSize.height),
+                vx: CGFloat.random(in: -0.7...0.7),
+                vy: CGFloat.random(in: -0.7...0.7),
+                life: CGFloat.random(in: 0.35...1),
+                size: CGFloat.random(in: 1.5...3.2)
+            )
+        }
+    }
+
+    private func step() {
+        guard canvasSize.width > 0 else { return }
+        let w = canvasSize.width, h = canvasSize.height
+        particles = particles.map { p in
+            var q = p
+            q.x += q.vx
+            q.y += q.vy
+            if q.x < 0 { q.x += w }
+            if q.x > w { q.x -= w }
+            if q.y < 0 { q.y += h }
+            if q.y > h { q.y -= h }
+            q.life -= 0.012
+            if q.life <= 0 {
+                q.life = 1
+                q.x = CGFloat.random(in: 0...w)
+                q.y = CGFloat.random(in: 0...h)
+            }
+            return q
+        }
+    }
+
+    private func burst(at point: CGPoint) {
+        for _ in 0..<16 {
+            particles.append(
+                DotParticle(
+                    x: point.x,
+                    y: point.y,
+                    vx: CGFloat.random(in: -2.5...2.5),
+                    vy: CGFloat.random(in: -2.5...2.5),
+                    life: 1,
+                    size: CGFloat.random(in: 2...4.5)
+                )
+            )
+        }
+        if particles.count > 150 {
+            particles.removeFirst(particles.count - 150)
+        }
+    }
+}
