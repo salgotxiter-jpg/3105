@@ -1,6 +1,10 @@
 import SwiftUI
 import UIKit
 
+extension Notification.Name {
+    static let licenseExpired = Notification.Name("estral.license.expired")
+}
+
 @main
 struct ThreeOneOSFiveApp: App {
     @StateObject private var appState = AppState()
